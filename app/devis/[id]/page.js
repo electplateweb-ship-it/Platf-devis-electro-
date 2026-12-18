@@ -201,10 +201,14 @@ function Contenu() {
           <div className="ligne-total" key={i.id}>
             <span>
               {i.designation}
-              <br />
-              <small className="discret">
-                {Number(i.quantity).toLocaleString("fr-FR")}{i.unit ? ` ${i.unit}` : ""} × {f(i.unit_price)}
-              </small>
+              {i.quantity != null && (
+                <>
+                  <br />
+                  <small className="discret">
+                    {Number(i.quantity).toLocaleString("fr-FR")}{i.unit ? ` ${i.unit}` : ""} × {f(i.unit_price)}
+                  </small>
+                </>
+              )}
             </span>
             <strong>{f(i.amount)}</strong>
           </div>
@@ -245,4 +249,4 @@ export default function VoirDevis() {
       <Contenu />
     </EspaceShell>
   );
-    }
+                                                }
