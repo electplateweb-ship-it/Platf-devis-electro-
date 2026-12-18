@@ -203,7 +203,7 @@ function Contenu() {
               {i.designation}
               <br />
               <small className="discret">
-                {Number(i.quantity).toLocaleString("fr-FR")} {i.unit} × {f(i.unit_price)}
+                {Number(i.quantity).toLocaleString("fr-FR")}{i.unit ? ` ${i.unit}` : ""} × {f(i.unit_price)}
               </small>
             </span>
             <strong>{f(i.amount)}</strong>
@@ -245,4 +245,4 @@ export default function VoirDevis() {
       <Contenu />
     </EspaceShell>
   );
-                                                }
+    }
