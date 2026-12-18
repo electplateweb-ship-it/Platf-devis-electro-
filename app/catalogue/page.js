@@ -6,7 +6,7 @@ import { supabase } from "../../lib/supabase";
 import { obtenirEtablissement, normaliser } from "../../lib/etablissement";
 import EspaceShell from "../../components/EspaceShell";
 
-const UNITES = ["", "pièce", "m", "ml", "m²", "lot", "kg", "carton", "demi-carton", "boîte", "douzaine"];
+const UNITES = ["", "pièce", "m", "ml", "m²", "lot", "kg", "rouleau", "carton", "demi-carton", "boîte", "douzaine"];
 // Une unité d'un ancien devis (heure, forfait, jour…) reste visible même si elle n'est plus proposée
 const unitesPour = (courante) =>
   courante == null || UNITES.includes(courante) ? UNITES : [...UNITES, courante];
@@ -233,4 +233,4 @@ export default function Catalogue() {
       <Contenu />
     </EspaceShell>
   );
-    }
+  }
