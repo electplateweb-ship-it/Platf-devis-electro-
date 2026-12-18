@@ -6,11 +6,12 @@ import { useRouter } from "next/navigation";
 import { supabase } from "../lib/supabase";
 import { obtenirEtablissement, normaliser } from "../lib/etablissement";
 
-const UNITES = ["", "pièce", "m", "ml", "m²", "lot", "kg", "carton", "demi-carton", "boîte", "douzaine"];
+const UNITES = ["", "pièce", "m", "ml", "m²", "lot", "kg", "rouleau", "carton", "demi-carton", "boîte", "douzaine"];
 // Une unité d'un ancien devis (heure, forfait, jour…) reste visible même si elle n'est plus proposée
 const unitesPour = (courante) =>
   courante == null || UNITES.includes(courante) ? UNITES : [...UNITES, courante];
 const nomUnite = (u) => (u === "" ? "Aucune" : u);
+
 const STATUTS = ["brouillon", "envoyé", "accepté", "refusé"];
 const ETAPES = ["Client", "Travaux", "Calcul", "Finalisation"];
 const SYMBOLES = { FCFA: "FCFA", EUR: "€", USD: "$" };
@@ -20,6 +21,9 @@ const num = (v) => {
   const n = parseFloat(String(v ?? "").replace(/\s/g, "").replace(",", "."));
   return Number.isNaN(n) ? 0 : n;
 };
+// Montant d'une ligne : sans quantité, la ligne compte pour 1 (le prix saisi est le montant)
+const montantLigne = (l) =>
+  (String(l.quantity).trim() === "" ? 1 : num(l.quantity)) * num(l.unit_price);
 const nul = (v) => (v && String(v).trim() ? String(v).trim() : null);
 const jour = (decalage = 0) => {
   const d = new Date();
@@ -128,7 +132,7 @@ export default function EditeurDevis({ devisId }) {
                 cle: `i${i.id}`,
                 designation: i.designation || "",
                 description: i.description || "",
-                quantity: String(i.quantity ?? 1),
+                quantity: i.quantity != null ? String(i.quantity) : "",
                 unit: i.unit ?? "",
                 unit_price: i.unit_price != null ? String(i.unit_price) : "",
               }))
@@ -149,7 +153,7 @@ export default function EditeurDevis({ devisId }) {
   }, [devisId, router]);
 
   // ---------- Calculs ----------
-  const sousTotal = lignes.reduce((s, l) => s + num(l.quantity) * num(l.unit_price), 0);
+  const sousTotal = lignes.reduce((s, l) => s + montantLigne(l), 0);
   const total = sousTotal + num(devis.labor_cost) + num(devis.extra_fees) - num(devis.discount);
   const valides = lignes.filter((l) => l.designation.trim());
   const client = clients.find((c) => c.id === devis.customer_id);
@@ -217,7 +221,8 @@ export default function EditeurDevis({ devisId }) {
 
   function verifierLignes() {
     if (valides.length === 0) return "Ajoutez au moins une ligne de travaux ou de matériel.";
-    if (valides.some((l) => num(l.quantity) <= 0)) return "La quantité doit être supérieure à 0.";
+    if (valides.some((l) => String(l.quantity).trim() !== "" && num(l.quantity) <= 0))
+      return "La quantité, si elle est indiquée, doit être supérieure à 0.";
     return null;
   }
 
@@ -302,7 +307,7 @@ export default function EditeurDevis({ devisId }) {
     const items = valides.map((l) => ({
       designation: l.designation.trim(),
       description: nul(l.description),
-      quantity: num(l.quantity),
+      quantity: String(l.quantity).trim() === "" ? null : num(l.quantity),
       unit: l.unit,
       unit_price: num(l.unit_price),
     }));
@@ -493,7 +498,9 @@ export default function EditeurDevis({ devisId }) {
 
               <div className="grille-2">
                 <div>
-                  <label htmlFor={`q_${l.cle}`}>Quantité</label>
+                  <label htmlFor={`q_${l.cle}`}>
+                    Quantité <span className="optionnel">facultatif</span>
+                  </label>
                   <input id={`q_${l.cle}`} inputMode="decimal" value={l.quantity}
                     onChange={(e) => majLigne(l.cle, "quantity", e.target.value)} />
                 </div>
@@ -512,7 +519,7 @@ export default function EditeurDevis({ devisId }) {
 
               <div className="ligne-total grand">
                 <span>Montant</span>
-                <strong>{f(num(l.quantity) * num(l.unit_price))}</strong>
+                <strong>{f(montantLigne(l))}</strong>
               </div>
 
               {lignes.length > 1 && (
