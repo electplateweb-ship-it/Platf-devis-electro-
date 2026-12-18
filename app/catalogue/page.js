@@ -6,7 +6,11 @@ import { supabase } from "../../lib/supabase";
 import { obtenirEtablissement, normaliser } from "../../lib/etablissement";
 import EspaceShell from "../../components/EspaceShell";
 
-const UNITES = ["pièce", "m", "ml", "m²", "lot", "forfait", "heure", "jour", "kg"];
+const UNITES = ["", "pièce", "m", "ml", "m²", "lot", "kg", "carton", "demi-carton", "boîte", "douzaine"];
+// Une unité d'un ancien devis (heure, forfait, jour…) reste visible même si elle n'est plus proposée
+const unitesPour = (courante) =>
+  courante == null || UNITES.includes(courante) ? UNITES : [...UNITES, courante];
+const nomUnite = (u) => (u === "" ? "Aucune" : u);
 const CATEGORIES_SUGGEREES = [
   "Câbles et fils", "Appareillage", "Protection", "Éclairage",
   "Tableaux et coffrets", "Conduits et goulottes", "Main-d'œuvre", "Autre",
@@ -142,7 +146,7 @@ function Contenu() {
 
           <label htmlFor="unit">Unité</label>
           <select id="unit" name="unit" value={edition.unit} onChange={changer}>
-            {UNITES.map((u) => <option key={u} value={u}>{u}</option>)}
+            {unitesPour(edition.unit).map((u) => <option key={u || "aucune"} value={u}>{nomUnite(u)}</option>)}
           </select>
 
           <label htmlFor="usual_price">Prix habituel ({devise})</label>
@@ -212,7 +216,7 @@ function Contenu() {
                 </span>
                 <span className="droite">
                   {prix(m.usual_price)}
-                  <div className="detail">par {m.unit || "pièce"}</div>
+                  {m.unit && <div className="detail">par {m.unit}</div>}
                 </span>
               </button>
             ))
@@ -229,4 +233,4 @@ export default function Catalogue() {
       <Contenu />
     </EspaceShell>
   );
-                    }
+    }
