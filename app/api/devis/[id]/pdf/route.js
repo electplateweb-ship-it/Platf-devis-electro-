@@ -264,9 +264,11 @@ export async function GET(request, { params }) {
 
     let sousTotal = 0;
     for (const it of items) {
+      const aQuantite = it.quantity != null && it.quantity !== "";
       const quantite = Number(it.quantity) || 0;
       const prixUnitaire = Number(it.unit_price) || 0;
-      const montant = it.amount != null ? Number(it.amount) : quantite * prixUnitaire;
+      const montant =
+        it.amount != null ? Number(it.amount) : (aQuantite ? quantite : 1) * prixUnitaire;
       sousTotal += montant;
 
       const lDes = couper(t(it.designation || ""), gras, 10, L_DES);
@@ -286,8 +288,10 @@ export async function GET(request, { params }) {
         ecrire(l, X_DES, yl + 2, { taille: 8.5, couleur: GRIS });
         yl -= 11;
       }
-      ecrire(`${nombre(quantite)} ${it.unit || ""}`.trim(), X_QTE, y - 17, { taille: 9.5, droite: true });
-      ecrire(nombre(prixUnitaire), X_PU, y - 17, { taille: 9.5, droite: true });
+      if (aQuantite) {
+        ecrire(`${nombre(quantite)} ${it.unit || ""}`.trim(), X_QTE, y - 17, { taille: 9.5, droite: true });
+        ecrire(nombre(prixUnitaire), X_PU, y - 17, { taille: 9.5, droite: true });
+      }
       ecrire(nombre(montant), X_MONT, y - 17, { police: gras, taille: 9.5, droite: true });
       y -= hauteur;
       trait(y);
@@ -365,4 +369,4 @@ export async function GET(request, { params }) {
     console.error("Erreur PDF :", e);
     return repondreErreur(500, "Génération du PDF impossible. Réessayez dans un instant.");
   }
-                  }
+               }
