@@ -6,7 +6,11 @@ import { useRouter } from "next/navigation";
 import { supabase } from "../lib/supabase";
 import { obtenirEtablissement, normaliser } from "../lib/etablissement";
 
-const UNITES = ["pièce", "m", "ml", "m²", "lot", "forfait", "heure", "jour", "kg"];
+const UNITES = ["", "pièce", "m", "ml", "m²", "lot", "kg", "carton", "demi-carton", "boîte", "douzaine"];
+// Une unité d'un ancien devis (heure, forfait, jour…) reste visible même si elle n'est plus proposée
+const unitesPour = (courante) =>
+  courante == null || UNITES.includes(courante) ? UNITES : [...UNITES, courante];
+const nomUnite = (u) => (u === "" ? "Aucune" : u);
 const STATUTS = ["brouillon", "envoyé", "accepté", "refusé"];
 const ETAPES = ["Client", "Travaux", "Calcul", "Finalisation"];
 const SYMBOLES = { FCFA: "FCFA", EUR: "€", USD: "$" };
@@ -125,7 +129,7 @@ export default function EditeurDevis({ devisId }) {
                 designation: i.designation || "",
                 description: i.description || "",
                 quantity: String(i.quantity ?? 1),
-                unit: i.unit || "pièce",
+                unit: i.unit ?? "",
                 unit_price: i.unit_price != null ? String(i.unit_price) : "",
               }))
             : [ligneVide()]
@@ -203,7 +207,7 @@ export default function EditeurDevis({ devisId }) {
         {
           ...ligneVide(),
           designation: m.name,
-          unit: UNITES.includes(m.unit) ? m.unit : "pièce",
+          unit: m.unit ?? "",
           unit_price: m.usual_price != null ? String(m.usual_price) : "",
         },
       ];
@@ -365,7 +369,7 @@ export default function EditeurDevis({ devisId }) {
                 </span>
                 <span className="droite">
                   {f(m.usual_price)}
-                  <div className="detail">par {m.unit || "pièce"}</div>
+                  {m.unit && <div className="detail">par {m.unit}</div>}
                 </span>
               </button>
             ))}
@@ -497,7 +501,7 @@ export default function EditeurDevis({ devisId }) {
                   <label htmlFor={`u_${l.cle}`}>Unité</label>
                   <select id={`u_${l.cle}`} value={l.unit}
                     onChange={(e) => majLigne(l.cle, "unit", e.target.value)}>
-                    {UNITES.map((u) => <option key={u} value={u}>{u}</option>)}
+                    {unitesPour(l.unit).map((u) => <option key={u || "aucune"} value={u}>{nomUnite(u)}</option>)}
                   </select>
                 </div>
               </div>
