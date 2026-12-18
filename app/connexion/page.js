@@ -31,7 +31,16 @@ export default function Connexion() {
     setChargement(false);
 
     if (error) {
-      setErreur("E-mail ou mot de passe incorrect.");
+      const m = (error.message || "").toLowerCase();
+      if (m.includes("email not confirmed")) {
+        setErreur(
+          "Adresse e-mail non confirmée. Ouvrez le message de confirmation reçu, ou utilisez « Mot de passe oublié ou adresse perdue ? » ci-dessous."
+        );
+      } else if (m.includes("invalid login credentials")) {
+        setErreur("E-mail ou mot de passe incorrect.");
+      } else {
+        setErreur(`Connexion impossible : ${error.message}`);
+      }
       return;
     }
     router.push("/tableau-de-bord");
@@ -72,4 +81,4 @@ export default function Connexion() {
       </p>
     </main>
   );
-    }
+            }
