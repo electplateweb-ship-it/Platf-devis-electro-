@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabase";
+import { deverrouillerSession } from "../../lib/verrouillage";
 import ChampMotDePasse from "../../components/ChampMotDePasse";
 
 export default function Connexion() {
@@ -43,6 +44,7 @@ export default function Connexion() {
       }
       return;
     }
+    deverrouillerSession(); // le mot de passe vient d'être saisi : pas de code à redemander
     router.push("/tableau-de-bord");
   }
 
@@ -81,4 +83,4 @@ export default function Connexion() {
       </p>
     </main>
   );
-            }
+}
