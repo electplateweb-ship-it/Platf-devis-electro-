@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabase";
-import EspaceShell, { useTheme } from "../../components/EspaceShell";
+import EspaceShell, { useTheme, useVerrouillage } from "../../components/EspaceShell";
+import { verrouillerSession } from "../../lib/verrouillage";
 
 const OPTIONS = [
   { valeur: "clair", titre: "Clair", detail: "Fond clair, texte foncé" },
@@ -15,6 +16,7 @@ const OPTIONS = [
 function Contenu() {
   const router = useRouter();
   const { preference, changer } = useTheme();
+  const { codeActif: aCode } = useVerrouillage();
   const [email, setEmail] = useState("");
 
   useEffect(() => {
@@ -25,6 +27,7 @@ function Contenu() {
 
   async function deconnecter() {
     await supabase.auth.signOut();
+    verrouillerSession();
     router.push("/");
   }
 
@@ -64,6 +67,13 @@ function Contenu() {
 
       <div className="carte">
         <h2 style={{ marginTop: 0 }}>Sécurité</h2>
+        <Link href="/parametres/code" className="ligne-lien">
+          Code de verrouillage
+          <span className="discret">
+            {aCode ? "Activé " : "Désactivé "}
+            <span className="fleche">›</span>
+          </span>
+        </Link>
         <Link href="/parametres/mot-de-passe" className="ligne-lien">
           Changer mon mot de passe <span className="fleche">›</span>
         </Link>
@@ -86,7 +96,7 @@ function Contenu() {
         Me déconnecter
       </button>
 
-      <p className="lien-bas">Version 0.7</p>
+      <p className="lien-bas">Version 0.8</p>
     </main>
   );
 }
@@ -97,4 +107,4 @@ export default function Parametres() {
       <Contenu />
     </EspaceShell>
   );
-      }
+}
