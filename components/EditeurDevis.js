@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "../lib/supabase";
 import { obtenirEtablissement, normaliser } from "../lib/etablissement";
+import { useConfirmation } from "./EspaceShell";
 
 const UNITES = ["", "pièce", "m", "ml", "m²", "lot", "kg", "rouleau", "carton", "demi-carton", "boîte", "douzaine"];
 // Une unité d'un ancien devis (heure, forfait, jour…) reste visible même si elle n'est plus proposée
@@ -42,6 +43,7 @@ const ligneVide = () => ({
 
 export default function EditeurDevis({ devisId }) {
   const router = useRouter();
+  const confirmer = useConfirmation();
   const [chargement, setChargement] = useState(true);
   const [etab, setEtab] = useState(null);
   const [clients, setClients] = useState([]);
@@ -327,7 +329,7 @@ export default function EditeurDevis({ devisId }) {
   }
 
   async function supprimerDevis() {
-    if (!window.confirm(`Supprimer le devis ${devis.number} ? Cette action est définitive.`)) return;
+    if (!(await confirmer(`Supprimer le devis ${devis.number} ? Cette action est définitive.`, { ok: "Supprimer", danger: true }))) return;
     setEnCours(true);
     const { error } = await supabase.from("quotations").delete().eq("id", devisId);
     setEnCours(false);
