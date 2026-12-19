@@ -4,13 +4,15 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabase";
-import EspaceShell from "../../components/EspaceShell";
+import EspaceShell, { useVerrouillage } from "../../components/EspaceShell";
 
 function Contenu() {
   const router = useRouter();
   const [etablissement, setEtablissement] = useState(null);
   const [erreur, setErreur] = useState("");
   const [copie, setCopie] = useState(false);
+  const [ouvert, setOuvert] = useState(false);
+  const { codeActif: aCode } = useVerrouillage();
 
   useEffect(() => {
     async function charger() {
@@ -86,11 +88,21 @@ function Contenu() {
       <p className="sous-titre">Responsable : {etablissement.manager_name || "—"}</p>
 
       <div className="carte">
-        <h2 style={{ marginTop: 0 }}>Mon adresse personnelle</h2>
-        <div className="adresse">{adresse}</div>
-        <button className="bouton secondaire" onClick={() => copierAdresse(adresse)}>
-          {copie ? "Adresse copiée" : "Copier mon adresse"}
-        </button>
+        <h2 style={{ margin: 0 }}>
+          <button type="button" className="depliant" aria-expanded={ouvert}
+            aria-controls="zone-adresse" onClick={() => setOuvert(!ouvert)}>
+            <span>Mon adresse personnelle</span>
+            <span className={`chevron ${ouvert ? "ouvert" : ""}`} aria-hidden="true">›</span>
+          </button>
+        </h2>
+        {ouvert && (
+          <div id="zone-adresse" style={{ marginTop: 14 }}>
+            <div className="adresse">{adresse}</div>
+            <button className="bouton secondaire" onClick={() => copierAdresse(adresse)}>
+              {copie ? "Adresse copiée" : "Copier mon adresse"}
+            </button>
+          </div>
+        )}
       </div>
 
       <div className="carte">
@@ -99,6 +111,17 @@ function Contenu() {
         <Link href="/devis/nouveau" className="bouton">Nouveau devis</Link>
         <Link href="/devis" className="bouton secondaire">Voir mes devis</Link>
       </div>
+
+      {!aCode && (
+        <div className="carte">
+          <h2 style={{ marginTop: 0 }}>Protégez votre espace</h2>
+          <p>
+            Définissez un code à 4 ou 5 chiffres : votre espace se verrouille
+            automatiquement quand vous quittez l'application.
+          </p>
+          <Link href="/parametres/code" className="bouton">Définir un code</Link>
+        </div>
+      )}
 
       <div className="carte">
         <h2 style={{ marginTop: 0 }}>Mon profil</h2>
@@ -122,4 +145,4 @@ export default function TableauDeBord() {
       <Contenu />
     </EspaceShell>
   );
-      }
+}
