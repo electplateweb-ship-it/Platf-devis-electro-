@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "../../lib/supabase";
 import { obtenirEtablissement } from "../../lib/etablissement";
+import { codeActif, deverrouillerSession, estDeverrouille } from "../../lib/verrouillage";
 import ChampMotDePasse from "../../components/ChampMotDePasse";
 
 export default function Retrouver() {
@@ -34,8 +35,16 @@ export default function Retrouver() {
         return;
       }
       const { data: { session } } = await supabase.auth.getSession();
-      if (session) await afficherEspace();
-      else setEtape("email");
+      if (session) {
+        // Espace protégé par un code et encore verrouillé : on passe par l'écran de code
+        if (codeActif(session.user.id) && !estDeverrouille()) {
+          window.location.replace("/tableau-de-bord");
+          return;
+        }
+        await afficherEspace();
+      } else {
+        setEtape("email");
+      }
     }
     demarrer();
   }, []);
@@ -85,6 +94,7 @@ export default function Retrouver() {
       setErreur("Code incorrect ou expiré. Vérifiez-le ou demandez-en un nouveau.");
       return;
     }
+    deverrouillerSession(); // l'accès à l'e-mail est prouvé
     await afficherEspace();
   }
 
