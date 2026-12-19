@@ -4,13 +4,14 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabase";
 import { obtenirEtablissement, normaliser } from "../../lib/etablissement";
-import EspaceShell from "../../components/EspaceShell";
+import EspaceShell, { useConfirmation } from "../../components/EspaceShell";
 
 const VIDE = { last_name: "", first_name: "", phone: "", email: "", address: "" };
 const nul = (v) => (v && v.trim() ? v.trim() : null);
 
 function Contenu() {
   const router = useRouter();
+  const confirmer = useConfirmation();
   const [etab, setEtab] = useState(null);
   const [clients, setClients] = useState(null);
   const [recherche, setRecherche] = useState("");
@@ -83,7 +84,7 @@ function Contenu() {
 
   async function supprimer() {
     const nom = `${edition.last_name} ${edition.first_name || ""}`.trim();
-    if (!window.confirm(`Supprimer le client ${nom} ? Cette action est définitive.`)) return;
+    if (!(await confirmer(`Supprimer le client ${nom} ? Cette action est définitive.`, { ok: "Supprimer", danger: true }))) return;
     setEnCours(true);
     const { error } = await supabase.from("customers").delete().eq("id", edition.id);
     setEnCours(false);
@@ -202,4 +203,4 @@ export default function Clients() {
       <Contenu />
     </EspaceShell>
   );
-      }
+}
