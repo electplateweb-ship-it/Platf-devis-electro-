@@ -159,6 +159,7 @@ input:focus, textarea:focus, select:focus, button:focus-visible, a:focus-visible
   --champ: #ffffff;
   --fond-erreur: #fdecea;
   --fond-ok: #e6f4ec;
+  --sur-erreur: #ffffff;
   min-height: 100vh;
   min-height: 100dvh;
   background: var(--fond);
@@ -181,6 +182,7 @@ input:focus, textarea:focus, select:focus, button:focus-visible, a:focus-visible
   --champ: #141d19;
   --fond-erreur: #3a1f1d;
   --fond-ok: #1b3326;
+  --sur-erreur: #2b0d0b;
 }
 
 .espace .page { padding-bottom: 100px; }
@@ -396,3 +398,89 @@ input[type="search"] { margin-bottom: 14px; }
 .b-envoye { color: var(--accent); }
 .b-accepte { color: var(--ok); }
 .b-refuse { color: var(--erreur); }
+
+/* ============ Boîte de confirmation ============ */
+
+.voile {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: rgba(0, 0, 0, 0.55);
+}
+.dialogue {
+  width: 100%;
+  max-width: 380px;
+  background: var(--carte);
+  color: var(--texte);
+  border: 1px solid var(--trait);
+  border-radius: 14px;
+  padding: 22px 20px 16px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+}
+.dialogue h2 { margin: 0 0 8px; }
+.dialogue p { margin: 0; font-size: 1.05rem; }
+.dialogue-boutons { display: flex; gap: 12px; margin-top: 20px; }
+.dialogue-boutons .bouton { margin-top: 0; flex: 1; width: auto; }
+.bouton.danger-plein { background: var(--erreur); color: var(--sur-erreur); }
+.bouton.danger-plein:hover { background: var(--erreur); filter: brightness(0.9); }
+
+/* ============ Verrouillage par code ============ */
+
+.verrou {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow-y: auto;
+  background: var(--fond);
+  color: var(--texte);
+  padding: 28px 18px;
+  padding-top: calc(28px + env(safe-area-inset-top, 0px));
+}
+.verrou-contenu { max-width: 340px; margin: 0 auto; text-align: center; }
+.points { display: flex; justify-content: center; gap: 16px; margin: 22px 0 26px; }
+.point { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--encre); }
+.point.plein { background: var(--encre); }
+.pave {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  max-width: 300px;
+  margin: 0 auto;
+}
+.touche {
+  height: 62px;
+  font-size: 1.6rem;
+  font-weight: 600;
+  font-family: inherit;
+  border: 1px solid var(--trait);
+  border-radius: 14px;
+  background: var(--carte);
+  color: var(--texte);
+  cursor: pointer;
+}
+.touche:active { background: var(--fond); border-color: var(--accent); }
+.touche:disabled { opacity: 0.5; }
+
+/* ============ Bloc dépliant ============ */
+
+.depliant {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 0;
+  background: none;
+  border: 0;
+  font-family: inherit;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--encre);
+  text-align: left;
+  cursor: pointer;
+}
+.chevron { font-size: 1.7rem; line-height: 1; color: var(--discret); transition: transform 0.2s; }
+.chevron.ouvert { transform: rotate(90deg); }
