@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "../../lib/supabase";
 import { obtenirEtablissement, normaliser } from "../../lib/etablissement";
-import EspaceShell from "../../components/EspaceShell";
+import EspaceShell, { useConfirmation } from "../../components/EspaceShell";
 
 const UNITES = ["", "pièce", "m", "ml", "m²", "lot", "kg", "rouleau", "carton", "demi-carton", "boîte", "douzaine"];
 // Une unité d'un ancien devis (heure, forfait, jour…) reste visible même si elle n'est plus proposée
@@ -21,6 +21,7 @@ const nul = (v) => (v && v.trim() ? v.trim() : null);
 
 function Contenu() {
   const router = useRouter();
+  const confirmer = useConfirmation();
   const [etab, setEtab] = useState(null);
   const [materiels, setMateriels] = useState(null);
   const [recherche, setRecherche] = useState("");
@@ -107,7 +108,7 @@ function Contenu() {
   }
 
   async function supprimer() {
-    if (!window.confirm(`Supprimer « ${edition.name} » du catalogue ?`)) return;
+    if (!(await confirmer(`Supprimer « ${edition.name} » du catalogue ?`, { ok: "Supprimer", danger: true }))) return;
     setEnCours(true);
     const { error } = await supabase.from("materials").delete().eq("id", edition.id);
     setEnCours(false);
@@ -233,4 +234,4 @@ export default function Catalogue() {
       <Contenu />
     </EspaceShell>
   );
-  }
+}
